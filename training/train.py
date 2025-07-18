@@ -4,7 +4,7 @@ model = YOLO('yolov12n.yaml')
 
 # Train the model
 results = model.train(
-  data='cfg.yaml',
+  data='./data/cfg.yaml',
   epochs=1, 
   batch=8, 
   imgsz=680,

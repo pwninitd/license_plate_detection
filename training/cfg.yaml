@@ -1,4 +1,4 @@
-path: /home/pwninitd/Documents/Projects/license_plate_detector/data/UC3M-LP-yolo/LP    # dataset root dir
+path: /home/pwninitd/Documents/Projects/license_plate_detector/data/training/data/UC3M-LP-yolo/LP    # dataset root dir
 train: images/train                   # train images (relative to 'path')
 val: images/val                       # val images (relative to 'path')
 test:                                 # test images (optional)
