@@ -1,9 +1,24 @@
 from ultralytics import YOLO
+import numpy as np
 import cv2, json, os
 
 class LicensePlateExtractor:
-    def __init__(self, img_path, verbose = False):
-        self.img = cv2.imread(img_path)
+    def __init__(self, image_or_path, verbose = False):
+
+        if isinstance(image_or_path, str):
+            if os.path.isfile(image_or_path):
+                self.img = self.scale_img(cv2.imread(image_or_path), 1280)
+            else:
+                raise ValueError("Expected a valid file path or file does not exist")
+        elif isinstance(image_or_path, np.ndarray):
+            self.img = self.scale_img(image_or_path, 1280)
+        else:
+            raise ValueError("Expected a file path or a file-like object")
+
+        #self.augment_hsv()
+
+        cv2.imshow('Image', self.img)
+        cv2.waitKey(0)
 
         # TODO: Da se trgne verbose outputot na YOLO, nesto probuvav ama ne raboti
         if verbose == False:
@@ -30,6 +45,21 @@ class LicensePlateExtractor:
         for i in self.license_plates_found:
             print(i)
 
+    def augment_hsv(self, hgain=0.5, sgain=0.5, vgain=0.5):
+        if hgain or sgain or vgain:
+            dtype = self.img.dtype  # uint8
+
+            r = np.random.uniform(-1, 1, 3) * [hgain, sgain, vgain]  # random gains
+            x = np.arange(0, 256, dtype=r.dtype)
+            lut_hue = ((x + r[0] * 180) % 180).astype(dtype)
+            lut_sat = np.clip(x * (r[1] + 1), 0, 255).astype(dtype)
+            lut_val = np.clip(x * (r[2] + 1), 0, 255).astype(dtype)
+            lut_sat[0] = 0  # prevent pure white changing color, introduced in 8.3.79
+
+            hue, sat, val = cv2.split(cv2.cvtColor(self.img, cv2.COLOR_BGR2HSV))
+            im_hsv = cv2.merge((cv2.LUT(hue, lut_hue), cv2.LUT(sat, lut_sat), cv2.LUT(val, lut_val)))
+            cv2.cvtColor(im_hsv, cv2.COLOR_HSV2BGR, dst=self.img)  # no return needed
+
     def find_license_plates(self):
         '''
         Predict the position of the license plates
@@ -37,10 +67,7 @@ class LicensePlateExtractor:
         Output:
             ultralytics.engine.results.Results: prediction of where is the location of the license plates
         '''
-
-        scaled_img = self.scale_img(self.img, 1280)
-
-        return self.lp_extractor.predict(scaled_img)[0]
+        return self.lp_extractor.predict(self.img)[0]
 
     def find_chars(self, license_plate):
         '''

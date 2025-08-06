@@ -1,7 +1,7 @@
 from util import LicensePlateExtractor
 
-IMG_PATH = './training/data/UC3M-LP-yolo/LP/images/val/00440.jpg'
-#IMG_PATH = './test.png'
+#IMG_PATH = './training/data/UC3M-LP-yolo/LP/images/val/00440.jpg'
+IMG_PATH = './imgs_test/video_img_3.png'
 
 lp = LicensePlateExtractor(IMG_PATH, verbose=False)
 
