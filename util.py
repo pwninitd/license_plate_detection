@@ -3,7 +3,7 @@ import numpy as np
 import cv2, json, os
 
 class LicensePlateExtractor:
-    def __init__(self, image_or_path, verbose = False):
+    def __init__(self, image_or_path, verbose = False ):
 
         if isinstance(image_or_path, str):
             if os.path.isfile(image_or_path):
@@ -16,9 +16,6 @@ class LicensePlateExtractor:
             raise ValueError("Expected a file path or a file-like object")
 
         #self.augment_hsv()
-
-        cv2.imshow('Image', self.img)
-        cv2.waitKey(0)
 
         # TODO: Da se trgne verbose outputot na YOLO, nesto probuvav ama ne raboti
         if verbose == False:
