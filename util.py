@@ -120,5 +120,5 @@ class LicensePlateExtractor:
         '''
 
         for index, img in enumerate(self.license_plates_imgs):
-            cv2.imwrite(os.path.join(path, f'lp_{index}.jpg'), img)
+            cv2.imwrite(os.path.join(path, f'lp_{index}.jpg'), self.scale_img(img, 160))
 

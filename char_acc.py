@@ -215,15 +215,28 @@ def evaluate_from_dirs(img_dir=IMG_DIR, output_dir=OUTPUT_DIR, verbose=True) -> 
 
     # print summary
     if verbose:
+        def fmt3(x):
+            return "N/A" if x is None else f"{x:.3f}"
+
         print("====== Summary ======")
         if plate_exact_pct is not None:
-            print(f"Plate exact-match accuracy (pred in GT): {plate_exact_pct:.2f}% ({correct_plate_exact}/{total_preds_count})")
-        print(f"Total reference characters: {eval_result['total_ref_chars']}")
-        print(f"Char accuracy (matches / ref): {eval_result['char_accuracy']:.4f}")
-        print(f"CER (S+D+I / ref): {eval_result['CER']:.4f}")
-        print("Top per-char examples (TP/FP/FN):")
-        for ch, stats in list(sorted(eval_result['per_char'].items(), key=lambda kv: (-kv[1]['support'], kv[0]))):
-            print(f"  {ch}: TP={stats['TP']} FP={stats['FP']} FN={stats['FN']} support={stats['support']} prec={stats['precision']} rec={stats['recall']}")
+            print(f"Plate exact-match accuracy (pred in GT): {fmt3(plate_exact_pct)}% ({correct_plate_exact}/{total_preds_count})")
+        print(f"{'Total reference characters:':40s}{eval_result['total_ref_chars']:>10}")
+        print(f"{'Char accuracy (matches / ref):':40s}{fmt3(eval_result['char_accuracy']):>10}")
+        print(f"{'CER (S+D+I / ref):':40s}{fmt3(eval_result['CER']):>10}")
+        print()
+        print("Per-character metrics:")
+        header = f"{'Char':>4}  {'TP':>6} {'FP':>6} {'FN':>6} {'Support':>8} {'Precision':>10} {'Recall':>10}"
+        print(header)
+        print("-" * len(header))
+        for ch, stats in sorted(eval_result['per_char'].items(), key=lambda kv: (-kv[1]['support'], kv[0])):
+            tp = stats['TP']
+            fp = stats['FP']
+            fn = stats['FN']
+            support = stats['support']
+            prec = fmt3(stats['precision'])
+            rec = fmt3(stats['recall'])
+            print(f"{ch:>4}  {tp:>6} {fp:>6} {fn:>6} {support:>8} {prec:>10} {rec:>10}")
         print("=====================")
 
     return eval_result
@@ -276,7 +289,6 @@ def evaluate_char_accuracy(refs: List[str], hyps: List[str], verbose=False) -> D
     # compute per-character precision/recall
     per_char = {}
     all_chars = set(ref_counts.keys()) | set(pred_counts.keys())
-    print(all_chars)
     for c in sorted(all_chars):
         TP = tp[c]
         FP = pred_counts[c] - TP
