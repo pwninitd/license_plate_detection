@@ -33,7 +33,7 @@ def get_real_vals(img_id: str) -> Tuple[List[str], bool]:
             continue
         v = parts[1].split('-')
         # Skip license plates of motorcycles
-        if v[0].startswith('B') or v[0].startswith('C'):
+        if v[0].startswith('B') or v[0].startswith('C') or v[0].startswith('D') or v[0].startswith('E'):
             found_bad = True
 
         # keep the second part as your ground truth plate string
